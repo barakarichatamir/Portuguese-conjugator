@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>European Portuguese Verb Conjugator | Conjugador de Verbos</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-hebrew {
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .speaking-indicator {
+      animation: pulse-ring 1.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Notification Toast Container -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px] bg-slate-900 text-white text-sm py-2 px-4 rounded-full shadow-lg flex items-center gap-2">
+    <span id="toast-text">Message</span>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-emerald-800 via-teal-800 to-cyan-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center text-2xl shadow-inner select-none">
+            🇵🇹
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="ui-title" class="text-xl sm:text-2xl font-bold tracking-tight text-white">European Portuguese Verb Conjugator</h1>
+              <span class="bg-emerald-500/30 text-emerald-200 text-xs px-2.5 py-0.5 rounded-full border border-emerald-400/30 font-medium">Português de Portugal</span>
+            </div>
+            <p id="ui-subtitle" class="text-xs sm:text-sm text-teal-100/90 font-normal">All standard tenses, pronouns & authentic audio pronunciation</p>
+          </div>
+        </div>
+
+        <!-- Controls: Language Toggle & Audio Settings -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          
+          <!-- Language Selector -->
+          <div class="flex items-center bg-black/25 backdrop-blur rounded-xl p-1 border border-white/15 text-xs">
+            <button 
+              id="lang-btn-en" 
+              type="button" 
+              class="lang-toggle-btn px-2.5 py-1 rounded-lg font-semibold transition bg-white text-teal-900 shadow-sm"
+              title="Switch interface to English"
+            >
+              🇬🇧 English
+            </button>
+            <button 
+              id="lang-btn-he" 
+              type="button" 
+              class="lang-toggle-btn px-2.5 py-1 rounded-lg font-medium transition text-teal-100 hover:text-white"
+              title="החלף ממשק לעברית"
+            >
+              🇮🇱 עברית
+            </button>
+          </div>
+
+          <!-- Audio Settings / Rate Control -->
+          <div class="flex items-center gap-2 bg-white/10 backdrop-blur px-3 py-1.5 rounded-xl border border-white/15 text-xs text-white">
+            <span class="flex items-center gap-1.5 font-medium">
+              <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <span id="ui-speed-label">Speed:</span>
+            </span>
+            <select id="audio-speed-select" class="bg-teal-900/80 text-white rounded px-2 py-1 border border-teal-500/30 outline-none text-xs cursor-pointer">
+              <option value="0.75">0.75x (Slow)</option>
+              <option value="0.9" selected>0.9x (Learner)</option>
+              <option value="1.0">1.0x (Normal)</option>
+            </select>
+            <div id="voice-badge" class="hidden sm:inline-flex items-center text-[11px] text-teal-200 bg-teal-950/40 px-2 py-0.5 rounded border border-teal-400/20">
+              pt-PT
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Search & Input Section -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 transition hover:shadow-md">
+      <div class="max-w-3xl mx-auto space-y-4">
+        
+        <label for="verb-input" id="ui-input-label" class="block text-sm font-semibold text-slate-700">
+          Enter a European Portuguese verb (Infinitive form):
+        </label>
+        
+        <div class="relative flex items-center">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 rtl-swap-icon-left">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          
+          <input 
+            type="text" 
+            id="verb-input" 
+            value="falar" 
+            placeholder="Type a verb, e.g., falar, comer, partir, ser, estar, ter, ir, fazer..." 
+            autocomplete="off"
+            spellcheck="false"
+            class="w-full pl-12 pr-12 py-3.5 text-lg sm:text-xl font-medium text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-100 outline-none transition"
+          >
+          
+          <button 
+            id="clear-btn" 
+            type="button" 
+            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none rtl-swap-icon-right"
+            title="Clear field"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Quick Select Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span id="ui-quick-label" class="text-xs font-medium text-slate-500 mr-1 rtl-margin-fix">Common verbs for quick selection:</span>
+          
+          <!-- Regular Verbs -->
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200 text-slate-700 rounded-lg transition" data-verb="falar">falar (-ar)</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200 text-slate-700 rounded-lg transition" data-verb="comer">comer (-er)</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200 text-slate-700 rounded-lg transition" data-verb="partir">partir (-ir)</button>
+          
+          <!-- Irregular Core Verbs -->
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="ser">ser</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="estar">estar</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="ter">ter</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="ir">ir</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="fazer">fazer</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="dizer">dizer</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="poder">poder</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="querer">querer</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="saber">saber</button>
+          <button type="button" class="quick-verb-btn text-xs font-latin px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="dar">dar</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="vir">vir</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="ver">ver</button>
+          <button type="button" class="quick-verb-btn text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 hover:text-amber-800 border border-amber-200 text-amber-900 rounded-lg font-medium transition" data-verb="pôr">pôr</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Verb Overview Banner & Filter Tabs -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
+        
+        <!-- Active Verb Info -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="current-verb-display" class="text-2xl font-bold text-slate-900">falar</span>
+              <button id="speak-infinitive-btn" type="button" class="p-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition" title="Listen to infinitive pronunciation">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 6.253v13m-6.414-4.253H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+              </button>
+              <span id="verb-type-badge" class="bg-teal-100 text-teal-800 text-xs px-2.5 py-0.5 rounded-full font-medium">Regular verb (-ar)</span>
+            </div>
+            <p id="verb-meaning-hint" class="text-xs text-slate-500 mt-0.5">Click the speaker icon next to any conjugated form to listen to authentic European Portuguese pronunciation.</p>
+          </div>
+        </div>
+
+        <!-- Nominal Forms Quick Bar -->
+        <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 font-medium">Infinitivo:</span>
+            <span id="nominal-inf" class="font-semibold text-slate-800">falar</span>
+            <button class="speak-btn text-teal-600 hover:text-teal-800 p-0.5" data-speak="falar" title="Listen">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z"/></svg>
+            </button>
+          </div>
+          <div class="h-3 w-px bg-slate-300"></div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 font-medium">Particípio:</span>
+            <span id="nominal-part" class="font-semibold text-slate-800">falado</span>
+            <button class="speak-btn text-teal-600 hover:text-teal-800 p-0.5" data-speak="falado" title="Listen">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z"/></svg>
+            </button>
+          </div>
+          <div class="h-3 w-px bg-slate-300"></div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 font-medium">Gerúndio (PT-PT: estar a + inf):</span>
+            <span id="nominal-gerund" class="font-semibold text-slate-800">falando</span>
+            <button class="speak-btn text-teal-600 hover:text-teal-800 p-0.5" data-speak="falando" title="Listen">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Mood Navigation Tabs -->
+      <div id="mood-tabs-container" class="flex items-center gap-2 overflow-x-auto pt-4 custom-scrollbar">
+        <button type="button" class="mood-tab-btn active px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-teal-700 text-white shadow-sm transition whitespace-nowrap" data-mood="all">
+          All Tenses
+        </button>
+        <button type="button" class="mood-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap" data-mood="indicativo">
+          Indicative (Indicativo)
+        </button>
+        <button type="button" class="mood-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap" data-mood="continuo-composto">
+          Continuous & Compound (Estar a + Inf)
+        </button>
+        <button type="button" class="mood-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap" data-mood="conjuntivo">
+          Subjunctive (Conjuntivo)
+        </button>
+        <button type="button" class="mood-tab-btn px-4 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap" data-mood="condicional-imperativo">
+          Conditional, Imperative & Personal Inf.
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Pronoun Legend Guide -->
+    <div id="pronoun-legend-banner" class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span id="ui-legend-title" class="font-bold">European Portuguese Pronouns:</span>
+        <span id="ui-legend-content" class="text-emerald-800">
+          <strong>eu</strong> (I) | 
+          <strong>tu</strong> (you, informal) | 
+          <strong>ele / ela / o senhor / a senhora / você</strong> (he / she / formal you) | 
+          <strong>nós</strong> (we) | 
+          <strong>vocês</strong> (you all) | 
+          <strong>eles / elas</strong> (they)
+        </span>
+      </div>
+      <div id="ui-legend-tip" class="text-[11px] bg-white/80 border border-emerald-300/50 px-2.5 py-1 rounded-md text-emerald-900 font-medium">
+        💡 European Portuguese: Present Continuous = <strong>estar a + infinitivo</strong> (e.g. <em>estou a falar</em>)
+      </div>
+    </div>
+
+    <!-- Dynamic Conjugation Cards Container -->
+    <div id="conjugations-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Cards populated by JS -->
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <p id="ui-footer-title" class="font-medium text-slate-700">Interactive European Portuguese Verb Conjugator (Português de Portugal)</p>
+      <p id="ui-footer-desc">Features full Web Speech API pronunciation (pt-PT voice), regular & irregular verbs, and standard European Portuguese syntax.</p>
+    </div>
+  </footer>
+
+  <script>
+    // --- Current Language State ---
+    let currentLang = 'en'; // Default to English for universal international usage
+
+    // --- Pronouns Structure ---
+    const PRONOUNS = [
+      { id: 'p1s', pt: 'eu', en: 'I (1st person sing.)', he: 'אני (גוף 1 יחיד)', icon: '👤' },
+      { id: 'p2s', pt: 'tu', en: 'you (informal sing.)', he: 'אתה / את (גוף 2 יחיד בלתי-רשמי)', icon: '👥' },
+      { id: 'p3s', pt: 'ele / ela / o senhor / a senhora / você', en: "he / she / formal you (sir/ma'am)", he: 'הוא / היא / כבודו / גברתי', icon: '👔' },
+      { id: 'p1p', pt: 'nós', en: 'we (1st person plur.)', he: 'אנחנו (גוף 1 רבים)', icon: '👥👥' },
+      { id: 'p2p_modern', pt: 'vocês', en: 'you all (plural you, modern PT)', he: 'אתם / אתן (גוף 2 רבים מודרני)', icon: '👥👥' },
+      { id: 'p3p', pt: 'eles / elas', en: 'they (3rd person plur.)', he: 'הם / הן (גוף 3 רבים)', icon: '👥👥' }
+    ];
+
+    // --- Translations Dictionary ---
+    const I18N = {
+      en: {
+        title: 'European Portuguese Verb Conjugator',
+        subtitle: 'All standard tenses, pronouns & authentic audio pronunciation',
+        inputLabel: 'Enter a European Portuguese verb (Infinitive form):',
+        inputPlaceholder: 'Type a verb, e.g., falar, comer, partir, ser, estar, ter, ir, fazer...',
+        clearTitle: 'Clear field',
+        quickLabel: 'Common verbs for quick selection:',
+        speedLabel: 'Speed:',
+        speedSlow: '0.75x (Slow)',
+        speedLearner: '0.9x (Learner)',
+        speedNormal: '1.0x (Normal)',
+        listenInfinitive: 'Listen to infinitive pronunciation',
+        listenCardAll: 'Play All',
+        legendTitle: 'European Portuguese Pronouns:',
+        legendContent: '<strong>eu</strong> (I) | <strong>tu</strong> (you, informal) | <strong>ele / ela / o senhor / a senhora / você</strong> (he / she / formal you) | <strong>nós</strong> (we) | <strong>vocês</strong> (you all) | <strong>eles / elas</strong> (they)',
+        legendTip: '💡 European Portuguese: Present Continuous = <strong>estar a + infinitivo</strong> (e.g. <em>estou a falar</em>)',
+        hint: 'Click the speaker icon next to any conjugated form to listen to authentic European Portuguese pronunciation.',
+        footerTitle: 'Interactive European Portuguese Verb Conjugator (Português de Portugal)',
+        footerDesc: 'Features full Web Speech API pronunciation (pt-PT voice), regular & irregular verbs, and standard European Portuguese syntax.',
+        tabs: {
+          all: 'All Tenses',
+          indicativo: 'Indicative (Indicativo)',
+          'continuo-composto': 'Continuous & Compound (Estar a + Inf)',
+          conjuntivo: 'Subjunctive (Conjuntivo)',
+          'condicional-imperativo': 'Conditional, Imperative & Personal Inf.'
+        },
+        badgeRegular: (ending) => `Regular verb (${ending})`,
+        badgeIrregular: 'Irregular verb',
+        badgeReflexive: 'Reflexive verb',
+        badgeUnknown: 'Unrecognized verb (ensure -ar, -er, or -ir ending)',
+        notFoundTitle: 'Verb not recognized',
+        notFoundDesc: 'Please enter an infinitive verb ending in <strong>-ar, -er, -ir</strong> or click one of the suggested model verbs above.',
+        toastLoaded: (v) => `Loaded verb: ${v}`,
+        toastPlayingSeq: 'Playing tenses in sequence...',
+        toastNoSpeech: 'Web Speech API is not supported in this browser.'
+      },
+      he: {
+        title: 'לוח נטיות פעלים',
+        subtitle: 'פורטוגזית אירופאית: כל הזמנים, הגופים והגייה קולית מלאה',
+        inputLabel: 'הכנס פועל בפורטוגזית אירופאית (שם הפועל ב-Infinitive):',
+        inputPlaceholder: 'הקלד פועל, למשל: falar, comer, partir, ser, estar, ter, ir, fazer...',
+        clearTitle: 'נקה שדה',
+        quickLabel: 'פעלים נפוצים לבחירה מהירה:',
+        speedLabel: 'מהירות שמע:',
+        speedSlow: 'איטי (0.75x)',
+        speedLearner: 'רגיל ללמידה (0.9x)',
+        speedNormal: 'קצב טבעי (1.0x)',
+        listenInfinitive: 'השמע שם פועל',
+        listenCardAll: 'השמע הכל',
+        legendTitle: 'גופי הפועל בפורטוגזית אירופאית:',
+        legendContent: '<strong>eu</strong> (אני) | <strong>tu</strong> (אתה/את - בלתי פורמלי) | <strong>ele / ela / o senhor / a senhora / você</strong> (הוא/היא/כבודו/גבירתי - פנייה רשמית) | <strong>nós</strong> (אנחנו) | <strong>vocês</strong> (אתם/אתן) | <strong>eles / elas</strong> (הם/הן)',
+        legendTip: '💡 בפורטוגזית אירופאית: הווה מתמשך = <strong>estar a + infinitivo</strong> (כגון <em>estou a falar</em>)',
+        hint: 'לחץ על סמל הרמקול ליד כל צורת פועל כדי להאזין להגייה אירופאית אותנטית.',
+        footerTitle: 'לוח הטיות פעלים אינטראקטיבי לפורטוגזית אירופאית (Português de Portugal)',
+        footerDesc: 'כולל הגייה קולית מלאה ב-Web Speech API (קול pt-PT), הטיות קבועות ואי-רגולריות, וכלל גופי הפניה הרשמיים והבלתי-פורמליים.',
+        tabs: {
+          all: 'כל הזמנים (All Tenses)',
+          indicativo: 'Indicativo (חיווי)',
+          'continuo-composto': 'הווה מתמשך ומורכבים (Estar a + Inf)',
+          conjuntivo: 'Conjuntivo / Subjuntivo',
+          'condicional-imperativo': 'Condicional, Imperativo & Infinitivo Pessoal'
+        },
+        badgeRegular: (ending) => `פועל רגיל (${ending})`,
+        badgeIrregular: 'פועל יוצא דופן (Irregular)',
+        badgeReflexive: 'פועל רפלקסיבי (Reflexivo)',
+        badgeUnknown: 'פועל לא מוכר (אנא ודא סיומת ar/er/ir)',
+        notFoundTitle: 'פועל לא זוהה',
+        notFoundDesc: 'אנא הקלד את שם הפועל במקורו (Infinitive) המסתיים ב-<strong>ar, er, ir</strong> או בחר אחד מהפעלים המוצעים למעלה.',
+        toastLoaded: (v) => `נטען הפועל: ${v}`,
+        toastPlayingSeq: 'משמיע ברצף את הטיות הזמן...',
+        toastNoSpeech: 'דפדפן זה אינו תומך ב-Speech Synthesis להשמעה קולית.'
+      }
+    };
+
+    // --- Irregular Verbs Database (Selected European Portuguese Core) ---
+    const IRREGULAR_VERBS = {
+      'ser': {
+        infinitive: 'ser',
+        meaningEn: 'to be (permanent essence)',
+        meaningHe: 'להיות (קבוע / מהות)',
+        participle: 'sido',
+        gerund: 'sendo',
+        presente: ['sou', 'és', 'é', 'somos', 'são', 'são'],
+        perfeito: ['fui', 'foste', 'foi', 'fomos', 'foram', 'foram'],
+        imperfeito: ['era', 'eras', 'era', 'éramos', 'eram', 'eram'],
+        maisQuePerfeitoSimples: ['fora', 'foras', 'fora', 'fôramos', 'foram', 'foram'],
+        futuro: ['serei', 'serás', 'será', 'seremos', 'serão', 'serão'],
+        condicional: ['seria', 'serias', 'seria', 'seríamos', 'seriam', 'seriam'],
+        conjuntivoPresente: ['seja', 'sejas', 'seja', 'sejamos', 'sejam', 'sejam'],
+        conjuntivoImperfeito: ['fosse', 'fosses', 'fosse', 'fôssemos', 'fossem', 'fossem'],
+        conjuntivoFuturo: ['for', 'fores', 'for', 'formos', 'forem', 'forem'],
+        infinitivoPessoal: ['ser', 'seres', 'ser', 'sermos', 'serem', 'serem'],
+        imperativoAfirmativo: ['-', 'sê', 'seja', 'sejamos', 'sejam', 'sejam'],
+        imperativoNegativo: ['-', 'não sejas', 'não seja', 'não sejamos', 'não sejam', 'não sejam']
+      },
+      'estar': {
+        infinitive: 'estar',
+        meaningEn: 'to be (temporary state / location)',
+        meaningHe: 'להיות (מצב זמני / מיקום)',
+        participle: 'estado',
+        gerund: 'estando',
+        presente: ['estou', 'estás', 'está', 'estamos', 'estão', 'estão'],
+        perfeito: ['estive', 'estiveste', 'esteve', 'estivemos', 'estiveram', 'estiveram'],
+        imperfeito: ['estava', 'estavas', 'estava', 'estávamos', 'estavam', 'estavam'],
+        maisQuePerfeitoSimples: ['estivera', 'estiveras', 'estivera', 'estivéramos', 'estiveram', 'estiveram'],
+        futuro: ['estarei', 'estarás', 'estará', 'estaremos', 'estarão', 'estarão'],
+        condicional: ['estaria', 'estarias', 'estaria', 'estaríamos', 'estariam', 'estariam'],
+        conjuntivoPresente: ['esteja', 'estejas', 'esteja', 'estejamos', 'estejam', 'estejam'],
+        conjuntivoImperfeito: ['estivesse', 'estivesses', 'estivesse', 'estivéssemos', 'estivessem', 'estivessem'],
+        conjuntivoFuturo: ['estiver', 'estiveres', 'estiver', 'estivermos', 'estiverem', 'estiverem'],
+        infinitivoPessoal: ['estar', 'estares', 'estar', 'estarmos', 'estarem', 'estarem'],
+        imperativoAfirmativo: ['-', 'está', 'esteja', 'estejamos', 'estejam', 'estejam'],
+        imperativoNegativo: ['-', 'não estejas', 'não esteja', 'não estejamos', 'não estejam', 'não estejam']
+      },
+      'ter': {
+        infinitive: 'ter',
+        meaningEn: 'to have / possess',
+        meaningHe: 'יש / להחזיק ב-',
+        participle: 'tido',
+        gerund: 'tendo',
+        presente: ['tenho', 'tens', 'tem', 'temos', 'têm', 'têm'],
+        perfeito: ['tive', 'tiveste', 'teve', 'tivemos', 'tiveram', 'tiveram'],
+        imperfeito: ['tinha', 'tinhas', 'tinha', 'tínhamos', 'tinham', 'tinham'],
+        maisQuePerfeitoSimples: ['tivera', 'tiveras', 'tivera', 'tivéramos', 'tiveram', 'tiveram'],
+        futuro: ['terei', 'terás', 'terá', 'teremos', 'terão', 'terão'],
+        condicional: ['teria', 'terias', 'teria', 'teríamos', 'teriam', 'teriam'],
+        conjuntivoPresente: ['tenha', 'tenhas', 'tenha', 'tenhamos', 'tenham', 'tenham'],
+        conjuntivoImperfeito: ['tivesse', 'tivesses', 'tivesse', 'tivéssemos', 'tivessem', 'tivessem'],
+        conjuntivoFuturo: ['tiver', 'tiveres', 'tiver', 'tivermos', 'tiverem', 'tiverem'],
+        infinitivoPessoal: ['ter', 'teres', 'ter', 'termos', 'terem', 'terem'],
+        imperativoAfirmativo: ['-', 'tem', 'tenha', 'tenhamos', 'tenham', 'tenham'],
+        imperativoNegativo: ['-', 'não tenhas', 'não tenha', 'não tenhamos', 'não tenham', 'não tenham']
+      },
+      'ir': {
+        infinitive: 'ir',
+        meaningEn: 'to go',
+        meaningHe: 'ללכת / לנסוע',
+        participle: 'ido',
+        gerund: 'indo',
+        presente: ['vou', 'vais', 'vai', 'vamos', 'vão', 'vão'],
+        perfeito: ['fui', 'foste', 'foi', 'fomos', 'foram', 'foram'],
+        imperfeito: ['ia', 'ias', 'ia', 'íamos', 'iam', 'iam'],
+        maisQuePerfeitoSimples: ['fora', 'foras', 'fora', 'fôramos', 'foram', 'foram'],
+        futuro: ['irei', 'irás', 'irá', 'iremos', 'irão', 'irão'],
+        condicional: ['iria', 'irias', 'iria', 'iríamos', 'iriam', 'iriam'],
+        conjuntivoPresente: ['vá', 'vás', 'vá', 'vamos', 'vão', 'vão'],
+        conjuntivoImperfeito: ['fosse', 'fosses', 'fosse', 'fôssemos', 'fossem', 'fossem'],
+        conjuntivoFuturo: ['for', 'fores', 'for', 'formos', 'forem', 'forem'],
+        infinitivoPessoal: ['ir', 'ires', 'ir', 'irmos', 'irem', 'irem'],
+        imperativoAfirmativo: ['-', 'vai', 'vá', 'vamos', 'vão', 'vão'],
+        imperativoNegativo: ['-', 'não vás', 'não vá', 'não vamos', 'não钻vão', 'não vão']
+      },
+      'fazer': {
+        infinitive: 'fazer',
+        meaningEn: 'to do / to make',
+        meaningHe: 'לעשות',
+        participle: 'feito',
+        gerund: 'fazendo',
+        presente: ['faço', 'fazes', 'faz', 'fazemos', 'fazem', 'fazem'],
+        perfeito: ['fiz', 'fizeste', 'fez', 'fizemos', 'fizeram', 'fizeram'],
+        imperfeito: ['fazia', 'fazias', 'fazia', 'fazíamos', 'faziam', 'faziam'],
+        maisQuePerfeitoSimples: ['fizera', 'fizeras', 'fizera', 'fizéramos', 'fizeram', 'fizeram'],
+        futuro: ['farei', 'farás', 'fará', 'faremos', 'farão', 'farão'],
+        condicional: ['faria', 'farias', 'faria', 'faríamos', 'fariam', 'fariam'],
+        conjuntivoPresente: ['faça', 'faças', 'faça', 'façamos', 'façam', 'façam'],
+        conjuntivoImperfeito: ['fizesse', 'fizesses', 'fizesse', 'fizéssemos', 'fizessem', 'fizessem'],
+        conjuntivoFuturo: ['fizer', 'fizeres', 'fizer', 'fizermos', 'fizerem', 'fizerem'],
+        infinitivoPessoal: ['fazer', 'fazeres', 'fazer', 'fazermos', 'fazerem', 'fazerem'],
+        imperativoAfirmativo: ['-', 'faz', 'faça', 'façamos', 'façam', 'façam'],
+        imperativoNegativo: ['-', 'não faças', 'não faça', 'não façamos', 'não façam', 'não façam']
+      },
+      'dizer': {
+        infinitive: 'dizer',
+        meaningEn: 'to say / to tell',
+        meaningHe: 'לומר',
+        participle: 'dito',
+        gerund: 'dizendo',
+        presente: ['digo', 'dizes', 'diz', 'dizemos', 'dizem', 'dizem'],
+        perfeito: ['disse', 'disseste', 'disse', 'dissemos', 'disseram', 'disseram'],
+        imperfeito: ['dizia', 'dizias', 'dizia', 'dizíamos', 'diziam', 'diziam'],
+        maisQuePerfeitoSimples: ['dissera', 'disseras', 'dissera', 'disséramos', 'disseram', 'disseram'],
+        futuro: ['direi', 'dirás', 'dirá', 'diremos', 'dirão', 'dirão'],
+        condicional: ['diria', 'dirias', 'diria', 'diríamos', 'diriam', 'diriam'],
+        conjuntivoPresente: ['diga', 'digas', 'diga', 'digamos', 'digam', 'digam'],
+        conjuntivoImperfeito: ['dissesse', 'dissesses', 'dissesse', 'disséssemos', 'dissessem', 'dissessem'],
+        conjuntivoFuturo: ['disser', 'disseres', 'disser', 'dissermos', 'disserem', 'disserem'],
+        infinitivoPessoal: ['dizer', 'dizeres', 'dizer', 'dizermos', 'dizerem', 'dizerem'],
+        imperativoAfirmativo: ['-', 'diz', 'diga', 'digamos', 'digam', 'digam'],
+        imperativoNegativo: ['-', 'não digas', 'não diga', 'não digamos', 'não digam', 'não digam']
+      },
+      'poder': {
+        infinitive: 'poder',
+        meaningEn: 'to be able to / can',
+        meaningHe: 'להיות יכול / רשאי',
+        participle: 'podido',
+        gerund: 'podendo',
+        presente: ['posso', 'podes', 'pode', 'podemos', 'podem', 'podem'],
+        perfeito: ['pude', 'pudeste', 'pôde', 'pudemos', 'puderam', 'puderam'],
+        imperfeito: ['podia', 'podias', 'podia', 'podíamos', 'podiam', 'podiam'],
+        maisQuePerfeitoSimples: ['pudera', 'puderas', 'pudera', 'pudéramos', 'puderam', 'puderam'],
+        futuro: ['poderei', 'poderás', 'poderá', 'poderemos', 'poderão', 'poderão'],
+        condicional: ['poderia', 'poderias', 'poderia', 'poderíamos', 'poderiam', 'poderiam'],
+        conjuntivoPresente: ['possa', 'possas', 'possa', 'possamos', 'possam', 'possam'],
+        conjuntivoImperfeito: ['pudesse', 'pudesses', 'pudesse', 'pudéssemos', 'pudessem', 'pudessem'],
+        conjuntivoFuturo: ['puder', 'puderes', 'puder', 'pudermos', 'puderem', 'puderem'],
+        infinitivoPessoal: ['poder', 'poderes', 'poder', 'podermos', 'poderem', 'poderem'],
+        imperativoAfirmativo: ['-', 'pode', 'possa', 'possamos', 'possam', 'possam'],
+        imperativoNegativo: ['-', 'não possas', 'não possa', 'não possamos', 'não possam', 'não possam']
+      },
+      'querer': {
+        infinitive: 'querer',
+        meaningEn: 'to want',
+        meaningHe: 'לרצות',
+        participle: 'querido',
+        gerund: 'querendo',
+        presente: ['quero', 'queres', 'quer', 'queremos', 'querem', 'querem'],
+        perfeito: ['quis', 'quiseste', 'quis', 'quisemos', 'quiseram', 'quiseram'],
+        imperfeito: ['queria', 'querias', 'queria', 'queríamos', 'queriam', 'queriam'],
+        maisQuePerfeitoSimples: ['quisera', 'quiseras', 'quisera', 'quiséramos', 'quiseram', 'quiseram'],
+        futuro: ['quererei', 'quererás', 'quererá', 'quereremos', 'quererão', 'quererão'],
+        condicional: ['quereria', 'quererias', 'quereria', 'quereríamos', 'quereriam', 'quereriam'],
+        conjuntivoPresente: ['queira', 'queiras', 'queira', 'queiramos', 'queiram', 'queiram'],
+        conjuntivoImperfeito: ['quisesse', 'quisesses', 'quisesse', 'quiséssemos', 'quisessem', 'quisessem'],
+        conjuntivoFuturo: ['quiser', 'quiseres', 'quiser', 'quisermos', 'quiserem', 'quiserem'],
+        infinitivoPessoal: ['querer', 'quereres', 'querer', 'querermos', 'quererem', 'quererem'],
+        imperativoAfirmativo: ['-', 'quer', 'queira', 'queiramos', 'queiram', 'queiram'],
+        imperativoNegativo: ['-', 'não queiras', 'não queira', 'não queiramos', 'não queiram', 'não queiram']
+      },
+      'saber': {
+        infinitive: 'saber',
+        meaningEn: 'to know',
+        meaningHe: 'לדעת',
+        participle: 'sabido',
+        gerund: 'sabendo',
+        presente: ['sei', 'sabes', 'sabe', 'sabemos', 'sabem', 'sabem'],
+        perfeito: ['soube', 'soubeste', 'soube', 'soubemos', 'souberam', 'souberam'],
+        imperfeito: ['sabia', 'sabias', 'sabia', 'sabíamos', 'sabiam', 'sabiam'],
+        maisQuePerfeitoSimples: ['soubera', 'souberas', 'soubera', 'soubéramos', 'souberam', 'souberam'],
+        futuro: ['saberei', 'saberás', 'saberá', 'saberemos', 'saberão', 'saberão'],
+        condicional: ['saberia', 'saberias', 'saberia', 'saberíamos', 'saberiam', 'saberiam'],
+        conjuntivoPresente: ['saiba', 'saibas', 'saiba', 'saibamos', 'saibam', 'saibam'],
+        conjuntivoImperfeito: ['soubesse', 'soubesses', 'soubesse', 'soubéssemos', 'soubessem', 'soubessem'],
+        conjuntivoFuturo: ['souber', 'souberes', 'souber', 'soubermos', 'souberem', 'souberem'],
+        infinitivoPessoal: ['saber', 'saberes', 'saber', 'sabermos', 'saberem', 'saberem'],
+        imperativoAfirmativo: ['-', 'sabe', 'saiba', 'saibamos', 'saibam', 'saibam'],
+        imperativoNegativo: ['-', 'não saibas', 'não saiba', 'não saibamos', 'não saibam', 'não saibam']
+      },
+      'dar': {
+        infinitive: 'dar',
+        meaningEn: 'to give',
+        meaningHe: 'לתת',
+        participle: 'dado',
+        gerund: 'dando',
+        presente: ['dou', 'dás', 'dá', 'damos', 'dão', 'dão'],
+        perfeito: ['dei', 'deste', 'deu', 'demos', 'deram', 'deram'],
+        imperfeito: ['dava', 'davas', 'dava', 'dávamos', 'davam', 'davam'],
+        maisQuePerfeitoSimples: ['dera', 'deras', 'dera', 'déramos', 'deram', 'deram'],
+        futuro: ['darei', 'darás', 'dará', 'daremos', 'darão', 'darão'],
+        condicional: ['daria', 'darias', 'daria', 'daríamos', 'dariam', 'dariam'],
+        conjuntivoPresente: ['dê', 'dês', 'dê', 'demos', 'dêem', 'dêem'],
+        conjuntivoImperfeito: ['desse', 'desses', 'desse', 'déssemos', 'dessem', 'dessem'],
+        conjuntivoFuturo: ['der', 'deres', 'der', 'dermos', 'derem', 'derem'],
+        infinitivoPessoal: ['dar', 'dares', 'dar', 'darmos', 'darem', 'darem'],
+        imperativoAfirmativo: ['-', 'dá', 'dê', 'demos', 'dêem', 'dêem'],
+        imperativoNegativo: ['-', 'não dês', 'não dê', 'não demos', 'não dêem', 'não dêem']
+      },
+      'vir': {
+        infinitive: 'vir',
+        meaningEn: 'to come',
+        meaningHe: 'לבוא',
+        participle: 'vindo',
+        gerund: 'vindo',
+        presente: ['venho', 'vens', 'vem', 'vimos', 'vêm', 'vêm'],
+        perfeito: ['vim', 'vieste', 'veio', 'viemos', 'vieram', 'vieram'],
+        imperfeito: ['vinha', 'vinhas', 'vinha', 'vínhamos', 'vinham', 'vinham'],
+        maisQuePerfeitoSimples: ['viera', 'vieras', 'viera', 'viéramos', 'vieram', 'vieram'],
+        futuro: ['virei', 'virás', 'virá', 'viremos', 'virão', 'virão'],
+        condicional: ['viria', 'virias', 'viria', 'viríamos', 'viriam', 'viriam'],
+        conjuntivoPresente: ['venha', 'venhas', 'venha', 'venhamos', 'venham', 'venham'],
+        conjuntivoImperfeito: ['viesse', 'viesses', 'viesse', 'viéssemos', 'viessem', 'viessem'],
+        conjuntivoFuturo: ['vier', 'vieres', 'vier', 'viermos', 'vierem', 'vierem'],
+        infinitivoPessoal: ['vir', 'vires', 'vir', 'virmos', 'virem', 'virem'],
+        imperativoAfirmativo: ['-', 'vem', 'venha', 'venhamos', 'venham', 'venham'],
+        imperativoNegativo: ['-', 'não venhas', 'não venha', 'não venhamos', 'não venham', 'não venham']
+      },
+      'ver': {
+        infinitive: 'ver',
+        meaningEn: 'to see',
+        meaningHe: 'לראות',
+        participle: 'visto',
+        gerund: 'vendo',
+        presente: ['vejo', 'vês', 'vê', 'vemos', 'vêem', 'vêem'],
+        perfeito: ['vi', 'viste', 'viu', 'vimos', 'viram', 'viram'],
+        imperfeito: ['via', 'vias', 'via', 'víamos', 'viam', 'viam'],
+        maisQuePerfeitoSimples: ['vira', 'viras', 'vira', 'víramos', 'viram', 'viram'],
+        futuro: ['verei', 'verás', 'verá', 'veremos', 'verão', 'verão'],
+        condicional: ['veria', 'verias', 'veria', 'veríamos', 'veriam', 'veriam'],
+        conjuntivoPresente: ['veja', 'vejas', 'veja', 'vejamos', 'vejam', 'vejam'],
+        conjuntivoImperfeito: ['visse', 'visses', 'visse', 'víssemos', 'vissem', 'vissem'],
+        conjuntivoFuturo: ['vir', 'vires', 'vir', 'virmos', 'virem', 'virem'],
+        infinitivoPessoal: ['ver', 'veres', 'ver', 'vermos', 'verem', 'verem'],
+        imperativoAfirmativo: ['-', 'vê', 'veja', 'vejamos', 'vejam', 'vejam'],
+        imperativoNegativo: ['-', 'não vejas', 'não veja', 'não vejamos', 'não vejam', 'não vejam']
+      },
+      'pôr': {
+        infinitive: 'pôr',
+        meaningEn: 'to put / place',
+        meaningHe: 'לשים / להניח',
+        participle: 'posto',
+        gerund: 'pondo',
+        presente: ['ponho', 'pões', 'põe', 'pomos', 'põem', 'põem'],
+        perfeito: ['pus', 'puseste', 'pôs', 'pusemos', 'puseram', 'puseram'],
+        imperfeito: ['punha', 'punhas', 'punha', 'púnhamos', 'punham', 'punham'],
+        maisQuePerfeitoSimples: ['pusera', 'puseras', 'pusera', 'puséramos', 'puseram', 'puseram'],
+        futuro: ['porei', 'porás', 'porá', 'poremos', 'porão', 'porão'],
+        condicional: ['poria', 'porias', 'poria', 'poríamos', 'poriam', 'poriam'],
+        conjuntivoPresente: ['ponha', 'ponhas', 'ponha', 'ponhamos', 'ponham', 'ponham'],
+        conjuntivoImperfeito: ['pusesse', 'pusesses', 'pusesse', 'puséssemos', 'pusessem', 'pusessem'],
+        conjuntivoFuturo: ['puser', 'puseres', 'puser', 'pusermos', 'puserem', 'puserem'],
+        infinitivoPessoal: ['pôr', 'pores', 'pôr', 'pormos', 'porem', 'porem'],
+        imperativoAfirmativo: ['-', 'põe', 'ponha', 'ponhamos', 'ponham', 'ponham'],
+        imperativoNegativo: ['-', 'não ponhas', 'não ponha', 'não ponhamos', 'não ponham', 'não ponham']
+      },
+      'ouvir': {
+        infinitive: 'ouvir',
+        meaningEn: 'to hear / listen',
+        meaningHe: 'לשמוע',
+        participle: 'ouvido',
+        gerund: 'ouvindo',
+        presente: ['ouço', 'ouves', 'ouve', 'ouvimos', 'ouvem', 'ouvem'],
+        perfeito: ['ouvi', 'ouviste', 'ouviu', 'ouvimos', 'ouviram', 'ouviram'],
+        imperfeito: ['ouvia', 'ouvias', 'ouvia', 'ouvíamos', 'ouviam', 'ouviam'],
+        maisQuePerfeitoSimples: ['ouvira', 'ouviras', 'ouvira', 'ouvíramos', 'ouviram', 'ouviram'],
+        futuro: ['ouvirei', 'ouvirás', 'ouvirá', 'ouviremos', 'ouvirão', 'ouvirão'],
+        condicional: ['ouviria', 'ouvirias', 'ouviria', 'ouviríamos', 'ouviriam', 'ouviriam'],
+        conjuntivoPresente: ['ouça', 'ouças', 'ouça', 'ouçamos', 'ouçam', 'ouçam'],
+        conjuntivoImperfeito: ['ouvisse', 'ouvisses', 'ouvisse', 'ouvíssemos', 'ouvissem', 'ouvissem'],
+        conjuntivoFuturo: ['ouvir', 'ouvires', 'ouvir', 'ouvirmos', 'ouvirem', 'ouvirem'],
+        infinitivoPessoal: ['ouvir', 'ouvires', 'ouvir', 'ouvirmos', 'ouvirem', 'ouvirem'],
+        imperativoAfirmativo: ['-', 'ouve', 'ouça', 'ouçamos', 'ouçam', 'ouçam'],
+        imperativoNegativo: ['-', 'não ouças', 'não ouça', 'não ouçamos', 'não ouçam', 'não ouçam']
+      },
+      'trazer': {
+        infinitive: 'trazer',
+        meaningEn: 'to bring',
+        meaningHe: 'להביא',
+        participle: 'trazido',
+        gerund: 'trazendo',
+        presente: ['trago', 'trazes', 'traz', 'trazemos', 'trazem', 'trazem'],
+        perfeito: ['trouxe', 'trouxeste', 'trouxe', 'trouxemos', 'trouxeram', 'trouxeram'],
+        imperfeito: ['trazia', 'trazias', 'trazia', 'trazíamos', 'traziam', 'traziam'],
+        maisQuePerfeitoSimples: ['trouxera', 'trouxeras', 'trouxera', 'trouxéramos', 'trouxeram', 'trouxeram'],
+        futuro: ['trarei', 'trarás', 'trará', 'traremos', 'trarão', 'trarão'],
+        condicional: ['traria', 'trarias', 'traria', 'traríamos', 'trariam', 'trariam'],
+        conjuntivoPresente: ['traga', 'tragas', 'traga', 'tragamos', 'tragam', 'tragam'],
+        conjuntivoImperfeito: ['trouxesse', 'trouxesses', 'trouxesse', 'trouxéssemos', 'trouxessem', 'trouxessem'],
+        conjuntivoFuturo: ['trouxer', 'trouxeres', 'trouxer', 'trouxermos', 'trouxerem', 'trouxerem'],
+        infinitivoPessoal: ['trazer', 'trazeres', 'trazer', 'trazermos', 'trazerem', 'trazerem'],
+        imperativoAfirmativo: ['-', 'traz', 'traga', 'tragamos', 'tragam', 'tragam'],
+        imperativoNegativo: ['-', 'não tragas', 'não traga', 'não tragamos', 'não tragam', 'não tragam']
+      },
+      'dormir': {
+        infinitive: 'dormir',
+        meaningEn: 'to sleep',
+        meaningHe: 'לישון',
+        participle: 'dormido',
+        gerund: 'dormindo',
+        presente: ['durmo', 'dormes', 'dorme', 'dormimos', 'dormem', 'dormem'],
+        perfeito: ['dormi', 'dormiste', 'dormiu', 'dormimos', 'dormiram', 'dormiram'],
+        imperfeito: ['dormia', 'dormias', 'dormia', 'dormíamos', 'dormiam', 'dormiam'],
+        maisQuePerfeitoSimples: ['dormira', 'dormiras', 'dormira', 'dormíramos', 'dormiram', 'dormiram'],
+        futuro: ['dormirei', 'dormirás', 'dormirá', 'dormiremos', 'dormirão', 'dormirão'],
+        condicional: ['dormiria', 'dormirias', 'dormiria', 'dormiríamos', 'dormiriam', 'dormiriam'],
+        conjuntivoPresente: ['durma', 'durmas', 'durma', 'durmamos', 'durmam', 'durmam'],
+        conjuntivoImperfeito: ['dormisse', 'dormisses', 'dormisse', 'dormíssemos', 'dormissem', 'dormissem'],
+        conjuntivoFuturo: ['dormir', 'dormires', 'dormir', 'dormirmos', 'dormirem', 'dormirem'],
+        infinitivoPessoal: ['dormir', 'dormires', 'dormir', 'dormirmos', 'dormirem', 'dormirem'],
+        imperativoAfirmativo: ['-', 'dorme', 'durma', 'durmamos', 'durmam', 'durmam'],
+        imperativoNegativo: ['-', 'não durmas', 'não durma', 'não durmamos', 'não durmam', 'não durmam']
+      },
+      'pedir': {
+        infinitive: 'pedir',
+        meaningEn: 'to ask / request',
+        meaningHe: 'לבקש',
+        participle: 'pedido',
+        gerund: 'pedindo',
+        presente: ['peço', 'pedes', 'pede', 'pedimos', 'pedem', 'pedem'],
+        perfeito: ['pedi', 'pediste', 'pediu', 'pedimos', 'pediram', 'pediram'],
+        imperfeito: ['pedia', 'pedias', 'pedia', 'pedíamos', 'pediam', 'pediam'],
+        maisQuePerfeitoSimples: ['pedira', 'pediras', 'pedira', 'pedíramos', 'pediram', 'pediram'],
+        futuro: ['pedirei', 'pedirás', 'pedirá', 'pediremos', 'pedirão', 'pedirão'],
+        condicional: ['pediria', 'pedirias', 'pediria', 'pediríamos', 'pediriam', 'pediriam'],
+        conjuntivoPresente: ['peça', 'peças', 'peça', 'peçamos', 'peçam', 'peçam'],
+        conjuntivoImperfeito: ['pedisse', 'pedisses', 'pedisse', 'pedíssemos', 'pedissem', 'pedissem'],
+        conjuntivoFuturo: ['pedir', 'pedires', 'pedir', 'pedirmos', 'pedirem', 'pedirem'],
+        infinitivoPessoal: ['pedir', 'pedires', 'pedir', 'pedirmos', 'pedirem', 'pedirem'],
+        imperativoAfirmativo: ['-', 'pede', 'peça', 'peçamos', 'peçam', 'peçam'],
+        imperativoNegativo: ['-', 'não peças', 'não peça', 'não peçamos', 'não peçam', 'não peçam']
+      },
+      'sair': {
+        infinitive: 'sair',
+        meaningEn: 'to leave / go out',
+        meaningHe: 'לצאת',
+        participle: 'saído',
+        gerund: 'saindo',
+        presente: ['saio', 'sais', 'sai', 'saímos', 'saem', 'saem'],
+        perfeito: ['saí', 'saíste', 'saiu', 'saímos', 'saíram', 'saíram'],
+        imperfeito: ['saía', 'saías', 'saía', 'saíamos', 'saíam', 'saíam'],
+        maisQuePerfeitoSimples: ['saíra', 'saíras', 'saíra', 'saíramos', 'saíram', 'saíram'],
+        futuro: ['sairei', 'sairás', 'sairá', 'sairemos', 'sairão', 'sairão'],
+        condicional: ['sairia', 'sairias', 'sairia', 'sairíamos', 'sairiam', 'sairiam'],
+        conjuntivoPresente: ['saia', 'saias', 'saia', 'saiamos', 'saiam', 'saiam'],
+        conjuntivoImperfeito: ['saísse', 'saísses', 'saísse', 'saíssemos', 'saíssem', 'saíssem'],
+        conjuntivoFuturo: ['sair', 'saires', 'sair', 'sairmos', 'saírem', 'saírem'],
+        infinitivoPessoal: ['sair', 'saires', 'sair', 'sairmos', 'saírem', 'saírem'],
+        imperativoAfirmativo: ['-', 'sai', 'saia', 'saiamos', 'saiam', 'saiam'],
+        imperativoNegativo: ['-', 'não saias', 'não saia', 'não saiamos', 'não saiam', 'não saiam']
+      }
+    };
+
+    // --- Regular Conjugation Engine ---
+    function conjugateRegular(verb) {
+      verb = verb.toLowerCase().trim();
+      const ending = verb.slice(-2);
+      let stem = verb.slice(0, -2);
+      
+      let type = '-ar';
+      let partEnding = 'ado';
+      let gerundEnding = 'ando';
+
+      if (ending === 'er') {
+        type = '-er';
+        partEnding = 'ido';
+        gerundEnding = 'endo';
+      } else if (ending === 'ir') {
+        type = '-ir';
+        partEnding = 'ido';
+        gerundEnding = 'indo';
+      } else if (ending !== 'ar') {
+        return null;
+      }
+
+      const participle = stem + partEnding;
+      const gerund = stem + gerundEnding;
+
+      let stemForE = stem;
+      let stemForAO = stem;
+
+      if (verb.endsWith('car')) {
+        stemForE = stem.slice(0, -1) + 'qu';
+      } else if (verb.endsWith('gar')) {
+        stemForE = stem + 'u';
+      } else if (verb.endsWith('çar')) {
+        stemForE = stem.slice(0, -1) + 'c';
+      } else if (verb.endsWith('ger') || verb.endsWith('gir')) {
+        stemForAO = stem.slice(0, -1) + 'j';
+      } else if (verb.endsWith('cer')) {
+        stemForAO = stem.slice(0, -1) + 'ç';
+      } else if (verb.endsWith('guer')) {
+        stemForAO = stem.slice(0, -1);
+      }
+
+      let res = {
+        infinitive: verb,
+        endingType: type,
+        participle: participle,
+        gerund: gerund,
+        presente: [],
+        perfeito: [],
+        imperfeito: [],
+        maisQuePerfeitoSimples: [],
+        futuro: [],
+        condicional: [],
+        conjuntivoPresente: [],
+        conjuntivoImperfeito: [],
+        conjuntivoFuturo: [],
+        infinitivoPessoal: [],
+        imperativoAfirmativo: [],
+        imperativoNegativo: []
+      };
+
+      if (type === '-ar') {
+        res.presente = [stemForAO + 'o', stem + 'as', stem + 'a', stem + 'amos', stem + 'am', stem + 'am'];
+        res.perfeito = [stemForE + 'ei', stem + 'aste', stem + 'ou', stem + 'ámos', stem + 'aram', stem + 'aram'];
+        res.imperfeito = [stem + 'ava', stem + 'avas', stem + 'ava', stem + 'ávamos', stem + 'avam', stem + 'avam'];
+        res.maisQuePerfeitoSimples = [stem + 'ara', stem + 'aras', stem + 'ara', stem + 'áramos', stem + 'aram', stem + 'aram'];
+        res.futuro = [verb + 'ei', verb + 'ás', verb + 'á', verb + 'emos', verb + 'ão', verb + 'ão'];
+        res.condicional = [verb + 'ia', verb + 'ias', verb + 'ia', verb + 'íamos', verb + 'iam', verb + 'iam'];
+        res.conjuntivoPresente = [stemForE + 'e', stemForE + 'es', stemForE + 'e', stemForE + 'emos', stemForE + 'em', stemForE + 'em'];
+        res.conjuntivoImperfeito = [stem + 'asse', stem + 'asses', stem + 'asse', stem + 'ássemos', stem + 'assem', stem + 'assem'];
+        res.conjuntivoFuturo = [verb, verb + 'es', verb, verb + 'mos', verb + 'em', verb + 'em'];
+        res.infinitivoPessoal = [verb, verb + 'es', verb, verb + 'mos', verb + 'em', verb + 'em'];
+        res.imperativoAfirmativo = ['-', stem + 'a', stemForE + 'e', stemForE + 'emos', stemForE + 'em', stemForE + 'em'];
+        res.imperativoNegativo = ['-', 'não ' + stemForE + 'es', 'não ' + stemForE + 'e', 'não ' + stemForE + 'emos', 'não ' + stemForE + 'em', 'não ' + stemForE + 'em'];
+      } else if (type === '-er') {
+        res.presente = [stemForAO + 'o', stem + 'es', stem + 'e', stem + 'emos', stem + 'em', stem + 'em'];
+        res.perfeito = [stem + 'i', stem + 'este', stem + 'eu', stem + 'emos', stem + 'eram', stem + 'eram'];
+        res.imperfeito = [stem + 'ia', stem + 'ias', stem + 'ia', stem + 'íamos', stem + 'iam', stem + 'iam'];
+        res.maisQuePerfeitoSimples = [stem + 'era', stem + 'eras', stem + 'era', stem + 'éramos', stem + 'eram', stem + 'eram'];
+        res.futuro = [verb + 'ei', verb + 'ás', verb + 'á', verb + 'emos', verb + 'ão', verb + 'ão'];
+        res.condicional = [verb + 'ia', verb + 'ias', verb + 'ia', verb + 'íamos', verb + 'iam', verb + 'iam'];
+        res.conjuntivoPresente = [stemForAO + 'a', stemForAO + 'as', stemForAO + 'a', stemForAO + 'amos', stemForAO + 'am', stemForAO + 'am'];
+        res.conjuntivoImperfeito = [stem + 'esse', stem + 'esses', stem + 'esse', stem + 'êssemos', stem + 'essem', stem + 'essem'];
+        res.conjuntivoFuturo = [verb, verb + 'es', verb, verb + 'mos', verb + 'em', verb + 'em'];
+        res.infinitivoPessoal = [verb, verb + 'es', verb, verb + 'mos', verb + 'em', verb + 'em'];
+        res.imperativoAfirmativo = ['-', stem + 'e', stemForAO + 'a', stemForAO + 'amos', stemForAO + 'am', stemForAO + 'am'];
+        res.imperativoNegativo = ['-', 'não ' + stemForAO + 'as', 'não ' + stemForAO + 'a', 'não ' + stemForAO + 'amos', 'não ' + stemForAO + 'am', 'não ' + stemForAO + 'am'];
+      } else if (type === '-ir') {
+        res.presente = [stemForAO + 'o', stem + 'es', stem + 'e', stem + 'imos', stem + 'em', stem + 'em'];
+        res.perfeito = [stem + 'i', stem + 'iste', stem + 'iu', stem + 'imos', stem + 'iram', stem + 'iram'];
+        res.imperfeito = [stem + 'ia', stem + 'ias', stem + 'ia', stem + 'íamos', stem + 'iam', stem + 'iam'];
+        res.maisQuePerfeitoSimples = [stem + 'ira', stem + 'iras', stem + 'ira', stem + 'íramos', stem + 'iram', stem + 'iram'];
+        res.futuro = [verb + 'ei', verb + 'ás', verb + 'á', verb + 'emos', verb + 'ão', verb + 'ão'];
+        res.condicional = [verb + 'ia', verb + 'ias', verb + 'ia', verb + 'íamos', verb + 'iam', verb + 'iam'];
+        res.conjuntivoPresente = [stemForAO + 'a', stemForAO + 'as', stemForAO + 'a', stemForAO + 'amos', stemForAO + 'am', stemForAO + 'am'];
+        res.conjuntivoImperfeito = [stem + 'isse', stem + 'isses', stem + 'isse', stem + 'íssemos', stem + 'issem', stem + 'issem'];
+        res.conjuntivoFuturo = [verb, verb + 'es', verb, verb + 'mos', verb + 'em', verb + 'em'];
+        res.infinitivoPessoal = [verb, verb + 'es', verb, verb + 'mos', verb + 'em', verb + 'em'];
+        res.imperativoAfirmativo = ['-', stem + 'e', stemForAO + 'a', stemForAO + 'amos', stemForAO + 'am', stemForAO + 'am'];
+        res.imperativoNegativo = ['-', 'não ' + stemForAO + 'as', 'não ' + stemForAO + 'a', 'não ' + stemForAO + 'amos', 'não ' + stemForAO + 'am', 'não ' + stemForAO + 'am'];
+      }
+
+      return res;
+    }
+
+    // --- Compound Tenses Builder ---
+    function buildCompoundTenses(baseVerbData) {
+      const inf = baseVerbData.infinitive;
+      const part = baseVerbData.participle;
+
+      return {
+        presContinuo: [`estou a ${inf}`, `estás a ${inf}`, `está a ${inf}`, `estamos a ${inf}`, `estão a ${inf}`, `estão a ${inf}`],
+        futuroProximo: [`vou ${inf}`, `vais ${inf}`, `vai ${inf}`, `vamos ${inf}`, `vão ${inf}`, `vão ${inf}`],
+        perfeitoComposto: [`tenho ${part}`, `tens ${part}`, `tem ${part}`, `temos ${part}`, `têm ${part}`, `têm ${part}`],
+        maisQuePerfeitoComposto: [`tinha ${part}`, `tinhas ${part}`, `tinha ${part}`, `tínhamos ${part}`, `tinham ${part}`, `tinham ${part}`],
+        condicionalComposto: [`teria ${part}`, `terias ${part}`, `teria ${part}`, `teríamos ${part}`, `teriam ${part}`, `teriam ${part}`],
+        conjuntivoPerfeitoComposto: [`tenha ${part}`, `tenhas ${part}`, `tenha ${part}`, `tenhamos ${part}`, `tenham ${part}`, `tenham ${part}`],
+        conjuntivoMaisQuePerfeitoComposto: [`tivesse ${part}`, `tivesses ${part}`, `tivesse ${part}`, `tivéssemos ${part}`, `tivessem ${part}`, `tivessem ${part}`],
+        conjuntivoFuturoComposto: [`tiver ${part}`, `tiveres ${part}`, `tiver ${part}`, `tivermos ${part}`, `tiverem ${part}`, `tiverem ${part}`]
+      };
+    }
+
+    // --- Master Conjugation Resolver ---
+    function getConjugation(rawInput) {
+      let verb = (rawInput || '').toLowerCase().trim();
+      if (!verb) return null;
+
+      let data = null;
+      let isIrregular = false;
+      let isReflexive = false;
+
+      if (IRREGULAR_VERBS[verb]) {
+        data = JSON.parse(JSON.stringify(IRREGULAR_VERBS[verb]));
+        isIrregular = true;
+      } else {
+        data = conjugateRegular(verb);
+        if (!data) {
+          if (verb.endsWith('se') || verb.endsWith('-se')) {
+            const clean = verb.replace(/-?se$/, '');
+            if (IRREGULAR_VERBS[clean]) {
+              data = JSON.parse(JSON.stringify(IRREGULAR_VERBS[clean]));
+              data.infinitive = verb;
+              isReflexive = true;
+            } else {
+              data = conjugateRegular(clean);
+              if (data) {
+                data.infinitive = verb;
+                isReflexive = true;
+              }
+            }
+          }
+        }
+      }
+
+      if (!data) return null;
+
+      const compound = buildCompoundTenses(data);
+
+      return {
+        ...data,
+        ...compound,
+        isIrregular,
+        isReflexive
+      };
+    }
+
+    // --- Tenses Definitions for Cards Display ---
+    const TENSE_GROUPS = [
+      // 1. Indicativo - Basic
+      {
+        id: 'presente',
+        namePt: 'Presente do Indicativo',
+        nameEn: 'Present Indicative',
+        nameHe: 'הווה פשוט',
+        mood: 'indicativo',
+        badgeEn: 'Essential',
+        badgeHe: 'נפוץ ביותר',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        field: 'presente',
+        descEn: 'Habitual or currently occurring action',
+        descHe: 'פעולה בהווה או הרגל שגרתי'
+      },
+      {
+        id: 'presContinuo',
+        namePt: 'Presente Contínuo (PT-PT)',
+        nameEn: 'Present Continuous (Estar a + Inf)',
+        nameHe: 'הווה מתמשך (Estar a + Inf)',
+        mood: 'continuo-composto',
+        badgeEn: 'Portugal Standard',
+        badgeHe: 'תקן פורטוגלי בלעדי',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        field: 'presContinuo',
+        descEn: 'In Portugal: estou a falar (not Brazilian falando)',
+        descHe: 'בפורטוגל: estou a falar (ולא falando הברזילאי)'
+      },
+      {
+        id: 'perfeito',
+        namePt: 'Pretérito Perfeito Simples',
+        nameEn: 'Past Simple (Perfect)',
+        nameHe: 'עבר מושלם (פשוט)',
+        mood: 'indicativo',
+        badgeEn: 'Essential',
+        badgeHe: 'נפוץ ביותר',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        field: 'perfeito',
+        descEn: 'Completed past action at a defined point in time',
+        descHe: 'פעולה שהסתיימה בעבר בנקודת זמן מוגדרת'
+      },
+      {
+        id: 'imperfeito',
+        namePt: 'Pretérito Imperfeito',
+        nameEn: 'Past Imperfect',
+        nameHe: 'עבר מתמשך / בלתי מושלם',
+        mood: 'indicativo',
+        badgeEn: 'Essential',
+        badgeHe: 'נפוץ ביותר',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        field: 'imperfeito',
+        descEn: 'Past habit, background state, or continuous past action',
+        descHe: 'תיאור מצב בעבר, הרגל או פעולה שנמשכה'
+      },
+      {
+        id: 'perfeitoComposto',
+        namePt: 'Pretérito Perfeito Composto',
+        nameEn: 'Present Perfect Compound (Ter + Part.)',
+        nameHe: 'עבר מורכב (Ter + Particípio)',
+        mood: 'continuo-composto',
+        badgeEn: 'Compound',
+        badgeHe: 'מורכב',
+        badgeColor: 'bg-blue-100 text-blue-800',
+        field: 'perfeitoComposto',
+        descEn: 'Action begun in the past repeating up to the present',
+        descHe: 'פעולה שהחלה בעבר וממשיכה להתרחש שוב ושוב עד עכשיו'
+      },
+      {
+        id: 'maisQuePerfeitoComposto',
+        namePt: 'Pret. Mais-que-Perfeito Composto',
+        nameEn: 'Past Perfect (Pluperfect) Compound',
+        nameHe: 'עבר רחוק מורכב (Tinha + Part.)',
+        mood: 'continuo-composto',
+        badgeEn: 'Compound',
+        badgeHe: 'מורכב',
+        badgeColor: 'bg-blue-100 text-blue-800',
+        field: 'maisQuePerfeitoComposto',
+        descEn: 'Action completed before another past event occurred',
+        descHe: 'פעולה שהסתיימה לפני פעולה אחרת בעבר'
+      },
+      {
+        id: 'futuroProximo',
+        namePt: 'Futuro Próximo (Ir + Inf)',
+        nameEn: 'Near Future (Spoken)',
+        nameHe: 'עתיד קרוב מדובר',
+        mood: 'continuo-composto',
+        badgeEn: 'Everyday Spoken',
+        badgeHe: 'שפה מדוברת',
+        badgeColor: 'bg-purple-100 text-purple-800',
+        field: 'futuroProximo',
+        descEn: 'Most natural & common way to express future in conversation',
+        descHe: 'הצורה המקובלת והטבעית ביותר לדיבור על עתיד'
+      },
+      {
+        id: 'futuro',
+        namePt: 'Futuro do Presente (Simples)',
+        nameEn: 'Simple Future',
+        nameHe: 'עתיד פשוט',
+        mood: 'indicativo',
+        badgeEn: 'Formal / Written',
+        badgeHe: 'רשמי / כתוב',
+        badgeColor: 'bg-slate-100 text-slate-800',
+        field: 'futuro',
+        descEn: 'Formal, journalistic, or written future tense',
+        descHe: 'עתיד ספרותי, רשמי או חדשותי'
+      },
+      {
+        id: 'maisQuePerfeitoSimples',
+        namePt: 'Pret. Mais-que-Perfeito Simples',
+        nameEn: 'Simple Pluperfect',
+        nameHe: 'עבר רחוק פשוט',
+        mood: 'indicativo',
+        badgeEn: 'Literary',
+        badgeHe: 'ספרותי',
+        badgeColor: 'bg-slate-100 text-slate-800',
+        field: 'maisQuePerfeitoSimples',
+        descEn: 'Classical literary form (falara, fizera)',
+        descHe: 'צורה ספרותית קלאסית (falara, fizera)'
+      },
+
+      // 2. Condicional & Imperativo & Infinitivo Pessoal
+      {
+        id: 'condicional',
+        namePt: 'Condicional Simples',
+        nameEn: 'Simple Conditional',
+        nameHe: 'תנאי פשוט / עתיד בעבר',
+        mood: 'condicional-imperativo',
+        badgeEn: 'Polite / Hypothesis',
+        badgeHe: 'נימוס ותנאי',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        field: 'condicional',
+        descEn: 'Polite request, hypothesis, or conditional action',
+        descHe: 'הבעת רצון מנומס, השערה או תנאי (הייתי רוצה/היה קורה)'
+      },
+      {
+        id: 'condicionalComposto',
+        namePt: 'Condicional Composto',
+        nameEn: 'Compound Conditional',
+        nameHe: 'תנאי מורכב (Teria + Part.)',
+        mood: 'condicional-imperativo',
+        badgeEn: 'Compound',
+        badgeHe: 'מורכב',
+        badgeColor: 'bg-blue-100 text-blue-800',
+        field: 'condicionalComposto',
+        descEn: 'Would have occurred under unfulfilled past condition',
+        descHe: 'היה קורה בעבר בתנאי שלא התממש'
+      },
+      {
+        id: 'infinitivoPessoal',
+        namePt: 'Infinitivo Pessoal',
+        nameEn: 'Personal (Inflected) Infinitive',
+        nameHe: 'שם פועל נוטה (ייחודי לפורטוגזית)',
+        mood: 'condicional-imperativo',
+        badgeEn: 'Unique to Portuguese',
+        badgeHe: 'ייחודי לפורטוגזית',
+        badgeColor: 'bg-rose-100 text-rose-800',
+        field: 'infinitivoPessoal',
+        descEn: 'Infinitive conjugated by person (para nós falarmos)',
+        descHe: 'שם פועל המשתנה לפי הגוף (para nós falarmos)'
+      },
+      {
+        id: 'imperativoAfirmativo',
+        namePt: 'Imperativo Afirmativo',
+        nameEn: 'Affirmative Imperative',
+        nameHe: 'ציווי חיובי',
+        mood: 'condicional-imperativo',
+        badgeEn: 'Command',
+        badgeHe: 'הוראה',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        field: 'imperativoAfirmativo',
+        descEn: 'Direct command or instruction: speak!',
+        descHe: 'פניה ישירה: דבר! דברו!'
+      },
+      {
+        id: 'imperativoNegativo',
+        namePt: 'Imperativo Negativo',
+        nameEn: 'Negative Imperative',
+        nameHe: 'ציווי שלילי',
+        mood: 'condicional-imperativo',
+        badgeEn: 'Prohibition',
+        badgeHe: 'איסור',
+        badgeColor: 'bg-rose-100 text-rose-800',
+        field: 'imperativoNegativo',
+        descEn: "Negative command: don't speak!",
+        descHe: 'אל תדבר! אל תדברו!'
+      },
+
+      // 3. Conjuntivo / Subjuntivo
+      {
+        id: 'conjuntivoPresente',
+        namePt: 'Presente do Conjuntivo',
+        nameEn: 'Present Subjunctive',
+        nameHe: 'הווה סוביונקטיב (משאלה / ספק)',
+        mood: 'conjuntivo',
+        badgeEn: 'Subjunctive',
+        badgeHe: 'סוביונקטיב',
+        badgeColor: 'bg-teal-100 text-teal-800',
+        field: 'conjuntivoPresente',
+        descEn: 'Wishes, doubts, uncertainties: Que eu fale...',
+        descHe: 'Que eu fale... (אני מקווה ש..., ייתכן ש...)'
+      },
+      {
+        id: 'conjuntivoImperfeito',
+        namePt: 'Pret. Imperfeito do Conjuntivo',
+        nameEn: 'Imperfect Subjunctive',
+        nameHe: 'עבר סוביונקטיב (משפט תנאי)',
+        mood: 'conjuntivo',
+        badgeEn: 'Subjunctive',
+        badgeHe: 'סוביונקטיב',
+        badgeColor: 'bg-teal-100 text-teal-800',
+        field: 'conjuntivoImperfeito',
+        descEn: 'Hypothetical conditions: Se eu falasse...',
+        descHe: 'Se eu falasse... (אילו דיברתי...)'
+      },
+      {
+        id: 'conjuntivoFuturo',
+        namePt: 'Futuro do Conjuntivo',
+        nameEn: 'Future Subjunctive',
+        nameHe: 'עתיד סוביונקטיב',
+        mood: 'conjuntivo',
+        badgeEn: 'Subjunctive',
+        badgeHe: 'סוביונקטיב',
+        badgeColor: 'bg-teal-100 text-teal-800',
+        field: 'conjuntivoFuturo',
+        descEn: 'Contingent future conditions: Quando eu falar...',
+        descHe: 'Quando eu falar... (כאשר אדבר...)'
+      },
+      {
+        id: 'conjuntivoPerfeitoComposto',
+        namePt: 'Pret. Perfeito Composto do Conj.',
+        nameEn: 'Compound Present Perfect Subj.',
+        nameHe: 'סוביונקטיב עבר מורכב',
+        mood: 'conjuntivo',
+        badgeEn: 'Compound Subj.',
+        badgeHe: 'סוביונקטיב מורכב',
+        badgeColor: 'bg-cyan-100 text-cyan-800',
+        field: 'conjuntivoPerfeitoComposto',
+        descEn: 'Espero que tenhas falado...',
+        descHe: 'Espero que tenhas falado...'
+      },
+      {
+        id: 'conjuntivoMaisQuePerfeitoComposto',
+        namePt: 'Mais-que-Perfeito do Conj.',
+        nameEn: 'Compound Past Perfect Subj.',
+        nameHe: 'סוביונקטיב עבר רחוק מורכב',
+        mood: 'conjuntivo',
+        badgeEn: 'Compound Subj.',
+        badgeHe: 'סוביונקטיב מורכב',
+        badgeColor: 'bg-cyan-100 text-cyan-800',
+        field: 'conjuntivoMaisQuePerfeitoComposto',
+        descEn: 'Se eu tivesse falado...',
+        descHe: 'Se eu tivesse falado...'
+      },
+      {
+        id: 'conjuntivoFuturoComposto',
+        namePt: 'Futuro Composto do Conjuntivo',
+        nameEn: 'Compound Future Subjunctive',
+        nameHe: 'סוביונקטיב עתיד מורכב',
+        mood: 'conjuntivo',
+        badgeEn: 'Compound Subj.',
+        badgeHe: 'סוביונקטיב מורכב',
+        badgeColor: 'bg-cyan-100 text-cyan-800',
+        field: 'conjuntivoFuturoComposto',
+        descEn: 'Quando eu tiver falado...',
+        descHe: 'Quando eu tiver falado...'
+      }
+    ];
+
+    // --- State Variables ---
+    let currentVerb = 'falar';
+    let currentMoodFilter = 'all';
+    let speechRate = 0.9;
+    let ptVoices = [];
+
+    // --- Speech Synthesis Helper ---
+    function initSpeech() {
+      if ('speechSynthesis' in window) {
+        function updateVoices() {
+          const allVoices = window.speechSynthesis.getVoices();
+          ptVoices = allVoices.filter(v => v.lang.startsWith('pt'));
+          const ptPt = allVoices.find(v => v.lang === 'pt-PT' || v.lang === 'pt_PT');
+          const badge = document.getElementById('voice-badge');
+          if (badge) {
+            if (ptPt) {
+              badge.textContent = (currentLang === 'he' ? 'קול: ' : 'Voice: ') + ptPt.name + ' (pt-PT)';
+              badge.classList.remove('hidden');
+            } else if (ptVoices.length > 0) {
+              badge.textContent = (currentLang === 'he' ? 'קול: ' : 'Voice: ') + ptVoices[0].name + ' (pt)';
+              badge.classList.remove('hidden');
+            }
+          }
+        }
+
+        updateVoices();
+        window.speechSynthesis.onvoiceschanged = updateVoices;
+      }
+    }
+
+    function speak(text, buttonElement) {
+      if (!('speechSynthesis' in window)) {
+        showToast(I18N[currentLang].toastNoSpeech);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      let cleanText = text.replace(/^-$/, '').trim();
+      if (!cleanText) return;
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'pt-PT';
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const ptPt = voices.find(v => v.lang === 'pt-PT' || v.lang === 'pt_PT') ||
+                   voices.find(v => v.lang.startsWith('pt'));
+      if (ptPt) {
+        utterance.voice = ptPt;
+      }
+
+      if (buttonElement) {
+        buttonElement.classList.add('text-teal-600', 'scale-125');
+        utterance.onend = () => {
+          buttonElement.classList.remove('text-teal-600', 'scale-125');
+        };
+        utterance.onerror = () => {
+          buttonElement.classList.remove('text-teal-600', 'scale-125');
+        };
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      if (toast && toastText) {
+        toastText.textContent = message;
+        toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+    }
+
+    // --- Update Language / Direction ---
+    function setLanguage(lang) {
+      currentLang = lang;
+      const isRtl = (lang === 'he');
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+
+      // Update Toggle Buttons
+      const enBtn = document.getElementById('lang-btn-en');
+      const heBtn = document.getElementById('lang-btn-he');
+      if (enBtn && heBtn) {
+        if (lang === 'en') {
+          enBtn.className = 'lang-toggle-btn px-2.5 py-1 rounded-lg font-semibold transition bg-white text-teal-900 shadow-sm';
+          heBtn.className = 'lang-toggle-btn px-2.5 py-1 rounded-lg font-medium transition text-teal-100 hover:text-white';
+        } else {
+          heBtn.className = 'lang-toggle-btn px-2.5 py-1 rounded-lg font-semibold transition bg-white text-teal-900 shadow-sm';
+          enBtn.className = 'lang-toggle-btn px-2.5 py-1 rounded-lg font-medium transition text-teal-100 hover:text-white';
+        }
+      }
+
+      // Static UI elements
+      const t = I18N[lang];
+      document.getElementById('ui-title').textContent = t.title;
+      document.getElementById('ui-subtitle').textContent = t.subtitle;
+      document.getElementById('ui-input-label').textContent = t.inputLabel;
+      document.getElementById('verb-input').placeholder = t.inputPlaceholder;
+      document.getElementById('clear-btn').title = t.clearTitle;
+      document.getElementById('ui-quick-label').textContent = t.quickLabel;
+      document.getElementById('ui-speed-label').textContent = t.speedLabel;
+      document.getElementById('speak-infinitive-btn').title = t.listenInfinitive;
+      document.getElementById('ui-legend-title').textContent = t.legendTitle;
+      document.getElementById('ui-legend-content').innerHTML = t.legendContent;
+      document.getElementById('ui-legend-tip').innerHTML = t.legendTip;
+      document.getElementById('verb-meaning-hint').textContent = t.hint;
+      document.getElementById('ui-footer-title').textContent = t.footerTitle;
+      document.getElementById('ui-footer-desc').textContent = t.footerDesc;
+
+      // Update Mood Tabs Text
+      document.querySelectorAll('.mood-tab-btn').forEach(btn => {
+        const mood = btn.getAttribute('data-mood');
+        if (t.tabs[mood]) {
+          btn.textContent = t.tabs[mood];
+        }
+      });
+
+      renderApp();
+    }
+
+    // --- Render Conjugation Cards ---
+    function renderApp() {
+      const data = getConjugation(currentVerb);
+      const container = document.getElementById('conjugations-container');
+      const verbDisplay = document.getElementById('current-verb-display');
+      const verbTypeBadge = document.getElementById('verb-type-badge');
+      const nominalInf = document.getElementById('nominal-inf');
+      const nominalPart = document.getElementById('nominal-part');
+      const nominalGerund = document.getElementById('nominal-gerund');
+      const t = I18N[currentLang];
+      const isRtl = (currentLang === 'he');
+
+      if (!data) {
+        if (verbDisplay) verbDisplay.textContent = currentVerb || '—';
+        if (verbTypeBadge) {
+          verbTypeBadge.textContent = t.badgeUnknown;
+          verbTypeBadge.className = 'bg-rose-100 text-rose-800 text-xs px-2.5 py-0.5 rounded-full font-medium';
+        }
+        if (container) {
+          container.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+              <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
+              <h3 class="text-lg font-bold text-slate-800">${t.notFoundTitle}</h3>
+              <p class="text-sm text-slate-500 max-w-md mx-auto">
+                ${t.notFoundDesc}
+              </p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // Update Top Display
+      if (verbDisplay) verbDisplay.textContent = data.infinitive;
+      if (verbTypeBadge) {
+        let badgeText = '';
+        if (data.isIrregular) {
+          badgeText = t.badgeIrregular;
+        } else if (data.isReflexive) {
+          badgeText = t.badgeReflexive;
+        } else {
+          badgeText = t.badgeRegular(data.endingType || '-ar');
+        }
+        verbTypeBadge.textContent = badgeText;
+        verbTypeBadge.className = data.isIrregular 
+          ? 'bg-amber-100 text-amber-800 text-xs px-2.5 py-0.5 rounded-full font-medium'
+          : 'bg-teal-100 text-teal-800 text-xs px-2.5 py-0.5 rounded-full font-medium';
+      }
+      if (nominalInf) nominalInf.textContent = data.infinitive;
+      if (nominalPart) nominalPart.textContent = data.participle || '—';
+      if (nominalGerund) nominalGerund.textContent = data.gerund || '—';
+
+      // Update Nominal speak buttons
+      document.querySelectorAll('.speak-btn[data-speak]').forEach(btn => {
+        const key = btn.parentElement.querySelector('span:nth-child(2)');
+        if (key) {
+          btn.setAttribute('data-speak', key.textContent.trim());
+        }
+      });
+
+      // Filter Tenses
+      const filteredTenses = TENSE_GROUPS.filter(tg => {
+        if (currentMoodFilter === 'all') return true;
+        return tg.mood === currentMoodFilter;
+      });
+
+      // Build Cards HTML
+      let html = '';
+      filteredTenses.forEach(tg => {
+        const forms = data[tg.field] || [];
+        const tenseNameLocal = isRtl ? tg.nameHe : tg.nameEn;
+        const tenseBadgeLocal = isRtl ? tg.badgeHe : tg.badgeEn;
+        const tenseDescLocal = isRtl ? tg.descHe : tg.descEn;
+
+        let rowsHtml = '';
+        PRONOUNS.forEach((p, idx) => {
+          const conjugatedForm = forms[idx] || '-';
+          const isDash = conjugatedForm === '-';
+          const pronounMeaning = isRtl ? p.he : p.en;
+
+          rowsHtml += `
+            <tr class="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/70 transition">
+              <!-- Pronoun Column -->
+              <td class="py-2.5 px-3 ${isRtl ? 'text-right' : 'text-left'}">
+                <div class="flex items-center gap-1.5 justify-start">
+                  <span class="text-xs text-slate-400 font-mono">${p.icon}</span>
+                  <div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 block">${p.pt}</span>
+                    <span class="text-[10px] text-slate-400 block">${pronounMeaning}</span>
+                  </div>
+                </div>
+              </td>
+              <!-- Conjugated Verb Column -->
+              <td class="py-2.5 px-3 ${isRtl ? 'text-left' : 'text-right'}">
+                <div class="flex items-center ${isRtl ? 'justify-between' : 'justify-end'} gap-2">
+                  <span class="text-sm sm:text-base font-semibold text-teal-900 tracking-tight ${isDash ? 'text-slate-300' : ''}">
+                    ${conjugatedForm}
+                  </span>
+                  ${!isDash ? `
+                    <button 
+                      type="button" 
+                      class="row-speak-btn p-1.5 text-slate-400 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition active:scale-95 flex-shrink-0" 
+                      data-word="${conjugatedForm}"
+                      title="${currentLang === 'he' ? 'השמע' : 'Listen'}: ${conjugatedForm}"
+                    >
+                      <svg class="w-4 h-4 pointer-events-none" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z"/>
+                      </svg>
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+
+        html += `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col transition hover:shadow-md">
+            
+            <!-- Card Header -->
+            <div class="p-4 bg-slate-50/80 border-b border-slate-200/80 flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-slate-800 text-sm sm:text-base">${tg.namePt}</h3>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${tg.badgeColor}">${tenseBadgeLocal}</span>
+                </div>
+                <p class="text-xs text-teal-800 font-semibold mt-0.5">${tenseNameLocal}</p>
+                <p class="text-[11px] text-slate-500 mt-1">${tenseDescLocal}</p>
+              </div>
+              <button 
+                type="button" 
+                class="play-tense-btn text-teal-600 hover:text-teal-800 hover:bg-teal-50 p-1.5 rounded-lg border border-teal-200 transition text-xs flex items-center gap-1 font-medium whitespace-nowrap flex-shrink-0" 
+                data-tense="${tg.field}"
+                title="${currentLang === 'he' ? 'השמע את כל ההטיות בזמן זה ברצף' : 'Play all conjugations for this tense'}"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                ${t.listenCardAll}
+              </button>
+            </div>
+
+            <!-- Card Table -->
+            <div class="p-2 flex-grow overflow-x-auto">
+              <table class="w-full text-sm">
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        `;
+      });
+
+      if (container) {
+        container.innerHTML = html;
+      }
+    }
+
+    // --- Sequential Speech Queue for Play All ---
+    function playTenseSequence(field) {
+      const data = getConjugation(currentVerb);
+      if (!data || !data[field]) return;
+      const forms = data[field].filter(f => f && f !== '-');
+      if (forms.length === 0) return;
+
+      window.speechSynthesis.cancel();
+      let index = 0;
+
+      function speakNext() {
+        if (index >= forms.length) return;
+        const text = forms[index];
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'pt-PT';
+        utterance.rate = speechRate;
+        
+        const voices = window.speechSynthesis.getVoices();
+        const ptPt = voices.find(v => v.lang === 'pt-PT' || v.lang === 'pt_PT') ||
+                     voices.find(v => v.lang.startsWith('pt'));
+        if (ptPt) utterance.voice = ptPt;
+
+        utterance.onend = () => {
+          index++;
+          setTimeout(speakNext, 350);
+        };
+        utterance.onerror = () => {
+          index++;
+          speakNext();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      speakNext();
+      showToast(I18N[currentLang].toastPlayingSeq);
+    }
+
+    // --- Event Listeners Initialization ---
+    document.addEventListener('DOMContentLoaded', () => {
+      initSpeech();
+
+      const verbInput = document.getElementById('verb-input');
+      const clearBtn = document.getElementById('clear-btn');
+      const speedSelect = document.getElementById('audio-speed-select');
+      const speakInfBtn = document.getElementById('speak-infinitive-btn');
+      const langEnBtn = document.getElementById('lang-btn-en');
+      const langHeBtn = document.getElementById('lang-btn-he');
+
+      // Language Switchers
+      if (langEnBtn) {
+        langEnBtn.addEventListener('click', () => setLanguage('en'));
+      }
+      if (langHeBtn) {
+        langHeBtn.addEventListener('click', () => setLanguage('he'));
+      }
+
+      // Input Debounced / Instant Trigger
+      if (verbInput) {
+        verbInput.addEventListener('input', (e) => {
+          currentVerb = e.target.value.toLowerCase().trim();
+          renderApp();
+        });
+      }
+
+      // Clear Button
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          if (verbInput) {
+            verbInput.value = '';
+            verbInput.focus();
+            currentVerb = '';
+            renderApp();
+          }
+        });
+      }
+
+      // Quick Verb Pills
+      document.querySelectorAll('.quick-verb-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const verb = btn.getAttribute('data-verb');
+          if (verb && verbInput) {
+            verbInput.value = verb;
+            currentVerb = verb;
+            renderApp();
+            showToast(I18N[currentLang].toastLoaded(verb));
+          }
+        });
+      });
+
+      // Audio Speed
+      if (speedSelect) {
+        speedSelect.addEventListener('change', (e) => {
+          speechRate = parseFloat(e.target.value) || 0.9;
+        });
+      }
+
+      // Speak Infinitive in Banner
+      if (speakInfBtn) {
+        speakInfBtn.addEventListener('click', () => {
+          speak(currentVerb, speakInfBtn);
+        });
+      }
+
+      // Speak Nominal Buttons in Header
+      document.querySelectorAll('.speak-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const word = btn.getAttribute('data-speak');
+          if (word) speak(word, btn);
+        });
+      });
+
+      // Mood Filter Tabs
+      document.querySelectorAll('.mood-tab-btn').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.mood-tab-btn').forEach(b => {
+            b.classList.remove('active', 'bg-teal-700', 'text-white', 'shadow-sm');
+            b.classList.add('bg-slate-100', 'text-slate-700');
+          });
+          tab.classList.add('active', 'bg-teal-700', 'text-white', 'shadow-sm');
+          tab.classList.remove('bg-slate-100', 'text-slate-700');
+          currentMoodFilter = tab.getAttribute('data-mood') || 'all';
+          renderApp();
+        });
+      });
+
+      // Delegate click on dynamic table buttons (Row speaker icon + Play all)
+      const container = document.getElementById('conjugations-container');
+      if (container) {
+        container.addEventListener('click', (e) => {
+          const rowBtn = e.target.closest('.row-speak-btn');
+          if (rowBtn) {
+            const word = rowBtn.getAttribute('data-word');
+            if (word) speak(word, rowBtn);
+            return;
+          }
+
+          const tensePlayBtn = e.target.closest('.play-tense-btn');
+          if (tensePlayBtn) {
+            const tenseField = tensePlayBtn.getAttribute('data-tense');
+            if (tenseField) playTenseSequence(tenseField);
+            return;
+          }
+        });
+      }
+
+      // Initial Render (English default)
+      setLanguage('en');
+    });
+  </script>
+</body>
+</html>
